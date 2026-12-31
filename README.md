@@ -5,35 +5,35 @@ A single-page, zero-dependency financial passbook application that models human 
 
 ---
 
-## Architecture & System Design
+## Architecture
 
 ```mermaid
 flowchart TD
-    subgraph UI["Client Presentation Layer (Passbook Interface)"]
-        Hero["Hero Balance Ticker\n(Tabular Odometer Numeral Display)"]
-        Rates["Continuous Rate Matrix\n(kcal/sec • kcal/min • kcal/hr • Countdown)"]
-        Auth["iOS Keypad Authentication\n(4-Digit Numeric Passcode)"]
-        Teller["Teller Desk\n(Deposit Meals • Withdraw Workouts)"]
-        Ledger["Double-Entry Statement Table\n(Filter • Edit • Delete • CSV Export)"]
-        Audit["Multi-Period Consolidated Audit\n(7-Day • 30-Day • Custom N-Days)"]
+    subgraph UI["Client Presentation Layer - Passbook Interface"]
+        Hero["Hero Balance Ticker<br/>Tabular odometer numerals"]
+        Rates["Continuous Rate Matrix<br/>kcal/sec, kcal/min, kcal/hr, countdown"]
+        Auth["iOS-style keypad<br/>4-digit numeric passcode"]
+        Teller["Teller Desk<br/>Deposit meals, withdraw workouts"]
+        Ledger["Statement table<br/>Filter, edit, delete"]
+        Audit["Consolidated audit<br/>7-day, 30-day, custom N days"]
     end
 
-    subgraph Engine["Thermodynamic & Calculation Engine"]
-        MSJ["Mifflin-St Jeor Engine\n(BMR Formulation)"]
-        TDEEEval["TDEE Activity Multiplier\n(Sedentary to Very Active)"]
-        METMap["Compendium of Physical Activities\n(Standardized MET Coefficients)"]
-        TickLoop["1000ms High-Precision Clock\n(Live Basal Drain Loop)"]
-        ForwardSched["Forward Cycle Scheduler\n(Day 1 Anchor • Period Navigation)"]
-        MassProj["Thermodynamic Mass Projector\n(~7,700 kcal/kg Fat Equivalent)"]
+    subgraph Engine["Thermodynamic and Calculation Engine - calculateMetabolism, calcMetKcal"]
+        MSJ["Mifflin-St Jeor<br/>BMR"]
+        TDEEEval["TDEE activity multiplier<br/>1.2 to 1.9"]
+        METMap["MET activity list<br/>Compendium values"]
+        TickLoop["tick every 200 ms<br/>live basal drain"]
+        ForwardSched["Forward cycle scheduler<br/>Day 1 anchor, period navigation"]
+        MassProj["Mass projection<br/>about 7,700 kcal per kg"]
     end
 
-    subgraph Storage["Client Sandboxed Storage (localStorage)"]
-        UserMap["Multi-User Directory\n('calorie_bank_users_v4')"]
-        ActiveID["Session Pointer\n('calorie_bank_active_user_v4')"]
-        ThemeStore["Interface Theme\n('calorie_bank_theme_v4')"]
+    subgraph Storage["Browser localStorage"]
+        UserMap["User directory<br/>calorie_bank_users_v4"]
+        ActiveID["Active user pointer<br/>calorie_bank_active_user_v4"]
+        ThemeStore["Theme<br/>calorie_bank_theme_v4"]
     end
 
-    Auth -->|Authenticate User| ActiveID
+    Auth -->|"authenticate user"| ActiveID
     ActiveID --> UserMap
     UserMap --> MSJ
     MSJ --> TDEEEval
@@ -41,6 +41,7 @@ flowchart TD
     METMap --> Teller
     TickLoop --> Hero
     TickLoop --> Rates
+    Teller -->|"save transaction"| UserMap
     Teller --> Ledger
     Ledger --> ForwardSched
     ForwardSched --> Audit
@@ -53,23 +54,23 @@ flowchart TD
 
 ```mermaid
 flowchart LR
-    Start(["Opening Cycle Anchor\n(e.g., 00:00 or 04:30 AM)\nOpening Balance = 0.00 kcal"])
-    
-    Drain["Passive Basal Drain\n(- kcal/sec continuously)\nPowered by BMR & TDEE"]
-    Food["Meal Deposits (+)\nFood & Beverages\nCredits Energy"]
-    Workout["Workout Withdrawals (-)\nPhysical Activities\nDebits Energy"]
+    Start["Opening cycle anchor<br/>custom reset time, e.g. 00:00 or 04:30<br/>Opening balance = 0.00 kcal"]
 
-    Balance{"Live Cycle Balance\nDeposits - Drain - Withdrawals"}
+    Drain["Passive basal drain<br/>minus TDEE / 86,400 per second"]
+    Food["Meal deposits<br/>food and beverages<br/>credit energy"]
+    Workout["Workout withdrawals<br/>MET-based burn<br/>debit energy"]
 
-    Deficit["Calorie Deficit\n(Negative Balance)\nAdipose Tissue / Glycogen Burned"]
-    Surplus["Calorie Surplus\n(Positive Balance)\nExcess Energy Digested & Stored"]
+    Balance{"Live cycle balance<br/>deposits - drain - withdrawals"}
+
+    Deficit["Calorie deficit<br/>negative balance"]
+    Surplus["Calorie surplus<br/>positive balance"]
 
     Start --> Drain
     Food --> Balance
     Workout --> Balance
     Drain --> Balance
-    Balance -->|< 0 kcal| Deficit
-    Balance -->|> 0 kcal| Surplus
+    Balance -->|"below 0 kcal"| Deficit
+    Balance -->|"above 0 kcal"| Surplus
 ```
 
 ---
@@ -120,8 +121,8 @@ $$\Delta \text{Body Fat Mass (kg)} = \frac{\text{Net Caloric Stance (kcal)}}{7,7
 
 1. **Double-Entry Financial Passbook Ledger**:
    - Modern editorial financial design with warm off-white and deep warm charcoal palettes.
-   - Ember orange/red accent ($#E64A19$); green and red strictly reserved for surplus and deficit.
-   - Monospace tabular numerals to prevent layout jitter during real-time 1-second ticks.
+   - Ember orange/red accent (`#D9411E`, `#E64A25` in dark mode); green and red strictly reserved for surplus and deficit.
+   - Monospace tabular numerals to prevent layout jitter during real-time ticks.
 
 2. **iOS-Style 4-Digit Passcode Protection**:
    - Tactile circular numeric buttons with alpha legends (`ABC`, `DEF`, etc.).
@@ -141,7 +142,7 @@ $$\Delta \text{Body Fat Mass (kg)} = \frac{\text{Net Caloric Stance (kcal)}}{7,7
    - Cycle navigation controls (`‹ Prev Period`, `Next Period ›`, `Restart Cycle Today`).
 
 6. **Zero Dependencies**:
-   - Self-contained single-file HTML/CSS/JavaScript. No Node build tools, no npm modules, no external servers required.
+   - Self-contained single-file HTML/CSS/JavaScript. No Node build tools, no npm modules, no backend server. The only external request is for Google Fonts.
 
 ---
 
@@ -153,8 +154,8 @@ Deploying this repository to Netlify takes under 30 seconds. Choose either of th
 
 1. Open your browser and navigate to **[app.netlify.com/drop](https://app.netlify.com/drop)**.
 2. Sign in to your Netlify account (or sign up for free).
-3. Open your Mac **Finder** and locate the **`calorie bank`** folder on your Desktop (`/Users/shaikaahil/Desktop/calorie bank`).
-4. **Drag the entire `calorie bank` folder** directly onto the designated upload box in your browser window.
+3. Locate your local copy of this repository (the folder containing `index.html` and `netlify.toml`).
+4. **Drag the entire folder** directly onto the designated upload box in your browser window.
 5. Netlify will instantly upload the static files and publish your website with a live URL (e.g., `https://elastic-curie-xxxxxx.netlify.app`).
 6. *(Optional)* Click **Site configuration > Change site name** to give your site a custom domain (e.g., `https://calorie-bank.netlify.app`).
 
@@ -171,16 +172,17 @@ Deploying this repository to Netlify takes under 30 seconds. Choose either of th
 
 ---
 
-## Technical Specifications
+## Tech stack
 
-| Component | Technology / Standard |
-| :--- | :--- |
-| **Markup & Layout** | HTML5 Semantic Elements, CSS Grid & Flexbox |
-| **Typography** | Playfair Display (Serif Editorial Display), JetBrains Mono (Tabular Numerals) |
-| **Metabolic Formulas** | Mifflin-St Jeor (1990), Compendium of Physical Activities (Ainsworth et al.) |
-| **State Management** | LocalStorage API (`JSON` serialization with fallback schema migrations) |
-| **Security Headers** | Configured in `netlify.toml` (`X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `CSP`) |
-| **Runtime Target** | Modern Evergreen Browsers (Chrome, Safari, Firefox, Edge, iOS Safari) |
+| Layer | Technology | Used for |
+| :--- | :--- | :--- |
+| Markup and layout | HTML5, CSS Grid and Flexbox, CSS custom properties | The whole app in a single `index.html`, light and dark themes via `data-theme` |
+| Logic | Vanilla JavaScript (ES6, inside an IIFE) | Metabolism maths, the 200 ms tick loop, ledger, audit and passcode handling |
+| Typography | Google Fonts: Fraunces, Plus Jakarta Sans, JetBrains Mono | Display headings, body text, tabular numerals |
+| Metabolic formulas | Mifflin-St Jeor (1990), MET values from the Compendium of Physical Activities | BMR, TDEE and workout burn |
+| State | Browser `localStorage` with JSON serialization | User directory, active user and theme (`calorie_bank_*_v4` keys) |
+| Hosting | Netlify (`netlify.toml`) | Static publish of the repo root with `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy` and `Permissions-Policy` headers |
+| Runtime target | Modern evergreen browsers | No build step |
 
 ---
 
